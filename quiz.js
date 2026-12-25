@@ -32,27 +32,28 @@ const Q = {
 };
 function opts(w, pool, i) { const o = new Set([w[i]]); for (const x of pick(pool, 24)) { if (o.size > 3) break; if (x[i] && !o.has(x[i])) o.add(x[i]); } return shuf([...o]); }
 
-function runQuiz(el, qs, { done, onAns, title = '', cta = 'Xong rồi' }) {
+function runQuiz(el, qs, { done, onAns, onDraw, title = '', cta = 'Xem kết quả' }) {
   let i = 0, res = [];
   const answer = (ok, q, extra = '') => {
     res.push({ q, ok }); SND.play(ok >= .6 ? 'ok' : 'no'); if (ok >= .6) party(); onAns?.(q, ok >= .6);
-    const w = q.w, s = q.s; const fb = H(`<div class="fb ${ok >= .6 ? 'good' : 'bad'}"><div><b>${ok >= .6 ? pick(['Đỉnh!', 'Chuẩn rồi!', '太绝了!', 'Quá xịn!'], 1)[0] : 'Chưa đúng, nhớ nè:'}</b> ${extra}${w ? `<p>${ruby(w[0], w[1])} <span>${esc(w[2])}</span></p>` : s ? `<p>${ruby(s[0], s[1])}<br><span>${esc(s[2])}</span></p>` : `<p lang="zh-CN">${esc(q.ans)}</p>`}${q.note && ok < .6 ? `<p class="gr">Ngữ pháp: ${esc(q.note)}</p>` : ''}</div><button class="btn pri">${i + 1 < qs.length ? 'Tiếp' : 'Xem kết quả'}</button></div>`);
-    $('.qbody', el).append(fb); const b = $('button', fb); let gone = 0; b.onclick = () => { if (gone++) return; i++; draw(); }; if (ok >= .6 && q.k !== 'say' && LS('auto', true)) { b.textContent = i + 1 < qs.length ? 'Tự qua câu sau…' : 'Xem kết quả'; setTimeout(() => fb.isConnected && b.click(), 1900); } b.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const w = q.w, s = q.s; const fb = H(`<div class="fb ${ok >= .6 ? 'good' : 'bad'}"><div><b>${ok >= .6 ? pick(['Đỉnh!', 'Chuẩn rồi!', '太绝了!', 'Quá xịn!'], 1)[0] : 'Chưa đúng, nhớ nè:'}</b> ${extra}${w ? `<p>${ruby(w[0], w[1])} <span>${esc(w[2])}</span></p>` : s ? `<p>${ruby(s[0], s[1])}<br><span>${esc(s[2])}</span></p>` : `<p lang="zh-CN">${esc(q.ans)}</p>`}${q.note && ok < .6 ? `<p class="gr">Ngữ pháp: ${esc(q.note)}</p>` : ''}</div><button class="btn pri">${i + 1 < qs.length ? 'Tiếp' : cta}</button></div>`);
+    $('.qbody', el).append(fb); const b = $('button', fb); let gone = 0; b.onclick = () => { if (gone++) return; i++; draw(); }; if (ok >= .6 && q.k !== 'say' && LS('auto', true)) { b.textContent = i + 1 < qs.length ? 'Tự qua câu sau…' : cta; setTimeout(() => fb.isConnected && b.click(), 1900); } b.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   function draw() {
     if (i >= qs.length) { const g = res.filter(r => r.ok >= .6).length; el.innerHTML = ''; return done(res, g); }
-    const q = qs[i]; el.innerHTML = `<div class="quiz"><div class="qtop"><span>${esc(title)}</span><progress max="${qs.length}" value="${i}"></progress><b>${i + 1}/${qs.length}</b></div><div class="qbody"><p class="hint">${esc(q.hint)}</p></div></div>`;
+    const q = qs[i]; onDraw?.(i); el.innerHTML = `<div class="quiz"><div class="qtop"><span>${esc(title)}</span><progress max="${qs.length}" value="${i}"></progress><b>${i + 1}/${qs.length}</b></div><div class="qbody"><p class="hint">${esc(q.hint)}</p></div></div>`;
     const b = $('.qbody', el);
     if (q.ctx) b.prepend(H(`<details open class="ctx"><summary>${esc(q.ctx.t)}</summary><p class="big-read">${q.ctx.l.map(l => ruby(l[0], l[1])).join('')}</p></details>`));
     if (q.audio) { const p = H(`<button class="btn round huge" aria-label="Nghe lại">${ART.ic('vol')}</button>`); p.onclick = () => SND.say(q.audio); b.append(p); SND.say(q.audio); }
+    if (q.html) b.append(H(q.html));
     if (q.big) b.append(H(`<p class="qbig ${q.vi ? 'vi' : ''} ${q.big.length > 6 ? 'long' : ''}" ${q.vi ? '' : 'lang="zh-CN"'}>${q.pyL ? ruby(q.big, q.pyL) : esc(q.big)}</p>`));
     if (q.k === 'choice') { const g = H('<div class="opts"></div>'); q.opt.forEach(o => { const x = H(`<button class="opt" ${q.zh ? 'lang="zh-CN"' : ''}>${esc(o)}</button>`); x.onclick = () => { $$('.opt', g).forEach(y => { y.disabled = true; if (y.textContent === String(q.ans)) y.classList.add('right'); }); const ok = o === q.ans; if (!ok) x.classList.add('wrong'); if (!q.audio && (q.w || q.s)) SND.say((q.w || q.s)[0]); answer(ok ? 1 : 0, q); }; g.append(x); }); b.append(g); }
     if (q.k === 'pin') { const f = H(`<form class="pin"><label for="pinIn">Ví dụ nǐ hǎo gõ là ni3hao3, thanh nhẹ không cần số, ü gõ là v</label><div><input id="pinIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri">Chấm</button></div></form>`); f.onsubmit = e => { e.preventDefault(); const v = $('input', f).value; if (!v.trim()) return; const r = pyCheck(v, q.w[1]); $('input', f).disabled = $('button', f).disabled = true; SND.say(q.w[0]); answer(r === 2 ? 1 : r ? .5 : 0, q, r === 1 ? 'Đúng vần, sai thanh điệu.' : ''); }; b.append(f); $('input', f).focus({ preventScroll: true }); }
     if (q.k === 'stroke') {
       b.append(H(`<p class="cue">${esc(q.w[1])} <span>${esc(q.w[2])}</span> <small>(viết chữ ${[...q.w[0]].length > 1 ? 'thứ ' + ([...q.w[0]].indexOf(q.ch) + 1) : 'này'})</small></p>`)); const box = H('<div class="grid9"></div>'); b.append(box); let miss = 0, over = false; SND.say(q.w[0]);
       const w = writer(box, q.ch, 260, { showCharacter: false, showOutline: false, onLoadCharDataError: () => { if (!over) { over = true; toast('Chưa tải được nét chữ này, câu này được bỏ qua.'); i++; draw(); } } });
-      w.quiz({ showHintAfterMisses: 2, onMistake: () => miss++, onComplete: d => { if (over) return; over = true; answer(d.totalMistakes <= 3 ? 1 : d.totalMistakes <= 6 ? .6 : .3, q, `Sai ${d.totalMistakes} nét.`); } });
-      const h = H('<button class="btn">Cho xem mẫu</button>'); h.onclick = () => { if (over) return; over = true; w.cancelQuiz(); w.showOutline(); w.animateCharacter(); answer(0, q); h.remove(); }; b.append(h);
+      w.quiz({ showHintAfterMisses: 2, onMistake: () => miss++, onComplete: d => { if (over) return; over = true; answer(d.totalMistakes <= 3 ? 1 : d.totalMistakes <= 6 ? .6 : .3, q, `Sai ${d.totalMistakes} nét. ${d.totalMistakes ? PEN.why(q.ch)[0] || '' : ''}`); } });
+      const h = H('<button class="btn">Cho xem mẫu</button>'); h.onclick = () => { if (over) return; over = true; w.cancelQuiz(); w.showOutline(); w.animateCharacter(); answer(0, q, PEN.why(q.ch)[0] || ''); h.remove(); }; b.append(h);
     }
     if (q.k === 'order') {
       const parts = segs(q.s[0]), pool = shuf(parts.map((t, n) => ({ t, n }))), pickd = []; b.append(H(`<p class="cue">${esc(q.s[2])}</p>`)); const line = H('<div class="line" aria-label="Câu của bạn"></div>'), bank = H('<div class="bank"></div>'), chk = H('<button class="btn pri" disabled>Chấm câu này</button>'); b.append(line, bank, chk);

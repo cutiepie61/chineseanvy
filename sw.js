@@ -1,7 +1,7 @@
 const C = 'hctrasua';
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(["./", "app.js", "art.js", "cloud.js", "du-lieu.js", "hanzi-writer.min.js", "index.html", "lesson.js", "pron.js", "quiz.js", "sound.js", "store.js", "style.css"])).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(["./", "app.js", "arena.js", "art.js", "cloud.js", "du-lieu.js", "hanzi-writer.min.js", "index.html", "lesson.js", "path.js", "pen.js", "pron.js", "quiz.js", "sound.js", "store.js", "style.css"])).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.open(C).then(c => c.keys().then(k => Promise.all(k.filter(r => r.url.includes('?')).map(r => c.delete(r))))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error())));
+  const u = new URL(e.request.url), key = u.origin + u.pathname; if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(key, k)); } return r; }).catch(() => caches.open(C).then(c => c.match(key)).then(r => r || Response.error())));
 });

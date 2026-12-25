@@ -21,4 +21,4 @@ Chỉ một người làm, người kia không cần tài khoản.
 
 Muốn dùng khi mất mạng: mở trang một lần, vào Góc mình, Cài đặt, bấm Tải trước.
 
-Nguồn: HSK từ complete-hsk-vocabulary (MIT); nghĩa từ CVDICT và CC-CEDICT (CC BY-SA 4.0), có chỉnh sửa; nét chữ từ Hanzi Writer và Make Me a Hanzi (Arphic Public License); giọng đọc tạo bằng Matcha-TTS huấn luyện trên bộ giọng DataBaker, chỉ dùng phi thương mại.
+Nguồn: HSK từ complete-hsk-vocabulary (MIT); nghĩa từ CVDICT và CC-CEDICT (CC BY-SA 4.0), có chỉnh sửa; nét chữ từ Hanzi Writer và Make Me a Hanzi (Arphic Public License); tên nét, thứ tự nét và bộ thủ từ cnchar (MIT); giọng đọc tạo bằng Matcha-TTS huấn luyện trên bộ giọng DataBaker, chỉ dùng phi thương mại.
