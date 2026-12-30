@@ -32,12 +32,18 @@ const Q = {
 };
 function opts(w, pool, i) { const o = new Set([w[i]]); for (const x of pick(pool, 24)) { if (o.size > 3) break; if (x[i] && !o.has(x[i])) o.add(x[i]); } return shuf([...o]); }
 
+// Mặc định người học tự bấm qua câu. Bật "Tự qua câu" thì trang tự chuyển sau 4 giây.
+function autoNext(box, next) {
+  const k = $('.qa', box); let t = 0; const set = () => { const on = LS('qauto', false); clearTimeout(t); k.setAttribute('aria-checked', on); k.innerHTML = `<i></i>Tự qua câu sau 4 giây`; box.classList.toggle('run', on); if (on) t = setTimeout(() => box.isConnected && next.click(), 4000); };
+  k.onclick = () => { LSset('qauto', !LS('qauto', false)); SND.play('tap'); set(); }; set();
+}
+
 function runQuiz(el, qs, { done, onAns, onDraw, title = '', cta = 'Xem kết quả' }) {
   let i = 0, res = [];
   const answer = (ok, q, extra = '') => {
     res.push({ q, ok }); SND.play(ok >= .6 ? 'ok' : 'no'); if (ok >= .6) party(); onAns?.(q, ok >= .6);
-    const w = q.w, s = q.s; const fb = H(`<div class="fb ${ok >= .6 ? 'good' : 'bad'}"><div><b>${ok >= .6 ? pick(['Đỉnh!', 'Chuẩn rồi!', '太绝了!', 'Quá xịn!'], 1)[0] : 'Chưa đúng, nhớ nè:'}</b> ${extra}${w ? `<p>${ruby(w[0], w[1])} <span>${esc(w[2])}</span></p>` : s ? `<p>${ruby(s[0], s[1])}<br><span>${esc(s[2])}</span></p>` : `<p lang="zh-CN">${esc(q.ans)}</p>`}${q.note && ok < .6 ? `<p class="gr">Ngữ pháp: ${esc(q.note)}</p>` : ''}</div><button class="btn pri">${i + 1 < qs.length ? 'Tiếp' : cta}</button></div>`);
-    $('.qbody', el).append(fb); const b = $('button', fb); let gone = 0; b.onclick = () => { if (gone++) return; i++; draw(); }; if (ok >= .6 && q.k !== 'say' && LS('auto', true)) { b.textContent = i + 1 < qs.length ? 'Tự qua câu sau…' : cta; setTimeout(() => fb.isConnected && b.click(), 1900); } b.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const w = q.w, s = q.s; const fb = H(`<div class="fb ${ok >= .6 ? 'good' : 'bad'}"><div><b>${ok >= .6 ? pick(['Đỉnh!', 'Chuẩn rồi!', '太绝了!', 'Quá xịn!'], 1)[0] : 'Chưa đúng, nhớ nè:'}</b> ${extra}${w ? `<p>${ruby(w[0], w[1])} <span>${esc(w[2])}</span></p>` : s ? `<p>${ruby(s[0], s[1])}<br><span>${esc(s[2])}</span></p>` : `<p lang="zh-CN">${esc(q.ans)}</p>`}${q.note && ok < .6 ? `<p class="gr">Ngữ pháp: ${esc(q.note)}</p>` : ''}</div><div class="fbr">${w || s ? `<button class="btn round" data-say="${esc((w || s)[0])}" aria-label="Nghe lại">${ART.ic('vol')}</button>` : ''}<button class="btn pri nx">${i + 1 < qs.length ? 'Câu tiếp' : cta} ${ART.ic('next')}</button></div><button class="qa" role="switch"></button></div>`);
+    $('.qbody', el).append(fb); const b = $('.nx', fb); let gone = 0; b.onclick = () => { if (gone++) return; i++; draw(); }; if (ok >= .6 && q.k !== 'say') autoNext(fb, b); else $('.qa', fb).remove(); b.focus({ preventScroll: true }); fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   function draw() {
     if (i >= qs.length) { const g = res.filter(r => r.ok >= .6).length; el.innerHTML = ''; return done(res, g); }
