@@ -12,6 +12,8 @@ const PRON = (() => {
     if (!T.length && tn(p) !== tn(q)) T.push(`Đúng vần, lệch thanh. Cần thanh ${NAME[tn(p)]}.`);
     return T.join(' ');
   }
+  // Cách đọc gần nhất của chữ máy nghe được, và sai ở phần nào: âm đầu, vần hay thanh
+  const heardPy = (h, p) => [...(CH[h] || [])].sort((x, y) => (base(y) === base(p)) - (base(x) === base(p)))[0], diff = (p, q) => { const a = ini(base(p)), b = ini(base(q)); return [a !== b && 'a', base(p).slice(a.length) !== base(q).slice(b.length) && 'v', base(p) === base(q) && tn(p) !== tn(q) && 't'].filter(Boolean); };
   function align(s, heard) {
     const t = [...s[0]].filter(isHan), y = s[1].split(' ').map(numPy), h = [...heard].filter(isHan), n = t.length, m = h.length, d = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => i + j));
     for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + near(t[i - 1], h[j - 1], y[i - 1]));
@@ -41,5 +43,5 @@ const PRON = (() => {
       el.innerHTML = `<svg viewBox="0 0 320 120" class="tg" role="img" aria-label="Đường thanh điệu của mẫu và của cậu"><path d="M0 60h320" class="z"/><path d="${path(good, 320, 120)}" class="a"/><path d="${path(mine, 320, 120)}" class="b"/></svg><p class="leg"><i class="a"></i>Giọng mẫu <i class="b"></i>Giọng của cậu</p><p class="mut">Hai đường lên xuống cùng chỗ là đúng thanh điệu. Cao hay thấp hơn mẫu không sao.</p>`;
     } catch { el.innerHTML = '<p>Trình duyệt này chưa vẽ được bản thu, nghe lại rồi tự so nha.</p>'; }
   }
-  return { learn, align, best, score, html, compare, pitch };
+  return { learn, near: heardPy, tip, diff, align, best, score, html, compare, pitch };
 })();

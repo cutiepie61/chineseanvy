@@ -13,7 +13,7 @@ const STORE = (() => {
     const r = unpack(k, d), l = st[k]; if (k === 'plan') return { ...r, ...l };
     if (k[0] === 's') { for (const w in l) if (!r[w] || l[w][1] >= r[w][1]) r[w] = l[w]; return r; }
     for (const x in l.done) r.done[x] = { ...r.done[x], ...l.done[x] }; for (const c in l.tests) if (!r.tests[c] || l.tests[c].tot > r.tests[c].tot) r.tests[c] = l.tests[c];
-    r.arena = { ...r.arena, ...l.arena }; if ((l.exam?.ts || 0) > (r.exam?.ts || 0)) r.exam = l.exam; for (const k in l.mock || {}) if (!r.mock?.[k] || l.mock[k][0] > r.mock[k][0]) (r.mock ||= {})[k] = l.mock[k]; for (const k in l.beg || {}) if (!r.beg?.[k] || l.beg[k][0] > r.beg[k][0]) (r.beg ||= {})[k] = l.beg[k]; r.duels = { ...l.duels, ...r.duels, ...l.duels }; r.days = { ...r.days, ...l.days }; r.xp = Math.max(r.xp, l.xp); return r;
+    r.arena = { ...r.arena, ...l.arena }; if ((l.exam?.ts || 0) > (r.exam?.ts || 0)) r.exam = l.exam; for (const k in l.mock || {}) if (!r.mock?.[k] || l.mock[k][0] > r.mock[k][0]) (r.mock ||= {})[k] = l.mock[k]; for (const k in l.beg || {}) if (!r.beg?.[k] || l.beg[k][0] > r.beg[k][0]) (r.beg ||= {})[k] = l.beg[k]; for (const k in l.slip || {}) if (!r.slip?.[k] || l.slip[k].ts > r.slip[k].ts) (r.slip ||= {})[k] = l.slip[k]; r.duels = { ...l.duels, ...r.duels, ...l.duels }; r.days = { ...r.days, ...l.days }; r.xp = Math.max(r.xp, l.xp); return r;
   }
   function touch(k) { LSset(k, st[k]); dirty[k] = (dirty[k] || 0) + 1; LSset('dirty', dirty); clearTimeout(tm[k]); tm[k] = setTimeout(() => push(k), 1500); }
   async function push(k) {
