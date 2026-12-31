@@ -53,7 +53,7 @@ const EXAM = (X, T) => {
     $$('[data-l]', b).forEach(x => x.onclick = () => { LSset('mockL', +x.dataset.l); SND.play('tap'); mock(b); }); $$('[data-n]', b).forEach(x => x.onclick = () => { LSset('mk', { w, l: +l, n: +x.dataset.n, end: Date.now() + MIN * 6e4, a: {}, i: 0 }); SND.play('bell'); run(b); }); $('#mkr')?.addEventListener('click', () => run(b));
   }
   function run(b) {
-    const M = LS('mk', null), { w, l, n } = M, qs = build(l, n), A = M.a; let i = M.i || 0, over = false, list = false; const save = () => LSset('mk', { ...M, a: A, i });
+    const M = LS('mk', null), { w, l, n } = M, qs = build(l, n), A = M.a; for (const k in A) if (typeof A[k] === 'string' && qs[k]?.opt && !qs[k].opt.includes(A[k])) delete A[k]; /* đổi ngôn ngữ giữa chừng */ let i = M.i || 0, over = false, list = false; const save = () => LSset('mk', { ...M, a: A, i });
     b.innerHTML = '<div class="mkw"></div>'; const z = $('.mkw', b); b.scrollIntoView({ block: 'start' });
     const isOk = (q, a) => q.ord ? (a || []).map(k => q.ord[k]).join('') === q.ans : a === q.ans, full = (q, a) => q.ord ? a?.length === q.ord.length : a !== undefined;
     function draw(play) {

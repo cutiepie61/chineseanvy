@@ -151,7 +151,7 @@ const START = (() => {
       xem: [['Thời gian đứng ngay sau người, hoặc đầu câu. Không để cuối câu như tiếng Việt.', ['cau', [['我', 'wǒ', 'tôi', 'a'], ['早上', 'zǎo shang', 'buổi sáng', 'n'], ['喝', 'hē', 'uống', 'v'], ['咖啡', 'kā fēi', 'cà phê', 'o']]]], ['Không có ai nói cùng cũng luyện được: nhìn gương, tả lại việc mình làm hôm nay.', ['talk', ['你今天做什么？', 'nǐ jīn tiān zuò shén me', 'Hôm nay bạn làm gì?'], ['我去学校学习。', 'wǒ qù xué xiào xué xí', 'Tôi tới trường học.']]]],
       the: [A('我早上喝咖啡。', 'wǒ zǎo shang hē kā fēi', 'Buổi sáng tôi uống cà phê.'), A('我去学校学习。', 'wǒ qù xué xiào xué xí', 'Tôi tới trường học.'), A('晚上我和姐姐学习汉语。', 'wǎn shang wǒ hé jiě jie xué xí hàn yǔ', 'Buổi tối tôi và chị học tiếng Trung.'), A('今天我很高兴。', 'jīn tiān wǒ hěn gāo xìng', 'Hôm nay tôi rất vui.')],
       cq: [['我＿＿喝咖啡。', 'Buổi sáng tôi uống cà phê.', '早上', ['哪儿', '谢谢'], 0], ['晚上我＿＿姐姐学习汉语。', 'Buổi tối tôi và chị học tiếng Trung.', '和', ['在', '有'], 2]], noi: [0, 1, 2, 3] }
-  ];
+  ]; I18N.deep(LS5);
   const S = 'fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"', HINH = {
     日: `<circle cx="50" cy="50" r="24" fill="var(--bulb)"/><path d="M50 8v10M50 82v10M8 50h10M82 50h10M20 20l7 7M73 73l7 7M80 20l-7 7M20 80l7-7" ${S}/>`, 月: `<path d="M62 14a38 38 0 1 0 22 56A32 32 0 0 1 62 14z" fill="var(--bulb)"/>`,
     山: `<path d="M4 84l24-42 12 18L56 18l20 40 8-12 14 38z" fill="var(--roofb)"/><path d="M48 34l8-16 9 18-8-4z" fill="var(--card)"/>`, 水: `<path d="M50 10q-20 22 0 42t0 40M22 30q10 10 4 22t-12 20M78 30q-10 10-4 22t12 20" fill="none" stroke="var(--water)" stroke-width="11" stroke-linecap="round"/>`,

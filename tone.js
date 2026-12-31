@@ -36,6 +36,7 @@ const TONE = (() => {
     if (th.length) T.push(`${n === 2 ? 'Hai' : 'Các'} thanh 3 đứng liền nhau: ${th.map(x => b(x.c)).join(', ')} đọc thành thanh 2.`);
     if (no.length) T.push(`${b('不')} đứng trước thanh 4 nên đọc thành bú.`);
     if (one.length) T.push(one.some(x => x.s === 2) ? `${b('一')} ở đây đọc thành yí.` : `${b('一')} đứng trước thanh 1, 2, 3 nên đọc thành yì.`);
+    const er = a.find(x => x.er || (x.c.length > 1 && x.c.endsWith('儿'))); if (er) T.push(`${b('儿')} không đọc riêng: cong lưỡi ở cuối tiếng đứng trước.`);
     a.forEach((x, i) => { if (!x.er && !x.t && i && a[i - 1].t && !T.some(z => z.includes('là thanh nhẹ'))) T.push(`${b(x.c)} là thanh nhẹ: đọc ngắn, không nhấn, giọng ${LIGHT[a[i - 1].s]} sau ${NAME[a[i - 1].s].toLowerCase()}.`); });
     // Cặp thanh đáng chú ý nhất của từ: từ hai chữ lấy cặp duy nhất, từ dài lấy cặp dễ sai
     const P = []; for (let i = 0; i < n - 1; i++) if (a[i].s && a[i + 1].s && !(a[i].s === 3 && a[i + 1].s === 3)) P.push([a[i], a[i + 1], a[i].s * 10 + a[i + 1].s]);
@@ -63,5 +64,5 @@ const TONE = (() => {
     const L = find(w); if (!L.length) { el.innerHTML = ''; return; } let i = 0;
     const f = say => { el.innerHTML = `<div class="exh"><h3>Ví dụ</h3>${L.length > 1 ? `<button class="btn" data-nx>Câu khác (${i + 1}/${L.length})</button>` : ''}</div>${line(L[i])}`; $('[data-nx]', el)?.addEventListener('click', () => { i = (i + 1) % L.length; f(); $('[data-nx]', el).focus(); }); }; f();
   }
-  return { parse, tips, html, load, find, exBox };
+  return { svg, parse, tips, html, load, find, exBox };
 })();

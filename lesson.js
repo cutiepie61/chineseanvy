@@ -167,5 +167,5 @@ const LES = X => {
     };
     draw();
   }
-  return { path, arena, exam, gramOf, GQ, klass, steps, slogan, gramView, transView, numView, pronView, chatView, topicView, duel, race, daily, keyH, lint };
+  return { path, arena, exam, gramOf, GQ, klass, steps, slogan, gramView, transView, numView, pronView, ruleView: b => RDRULE.view(b, X), chatView, topicView, duel, race, daily, keyH, lint };
 };
