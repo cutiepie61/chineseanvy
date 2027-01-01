@@ -22,7 +22,7 @@ const PATH = (X, T) => {
   }
   // Luyện viết các từ đang học, mỗi chữ có tên nét và thứ tự
   function words(b, items, onDone) {
-    if (!items.length) { b.innerHTML = '<p class="mut">Hôm nay không có từ mới.</p>'; return; } let k = 0; b.innerHTML = `<div class="chips">${items.map(({ w, x }, i) => `<button data-w="${i}"><span lang="zh-CN">${esc(x[0])}</span>${w ? `<small>${NM[w]}</small>` : ''}</button>`).join('')}</div><div class="cue pw"></div><div class="pb"></div>`;
+    if (!items.length) { b.innerHTML = '<p class="mut">Hôm nay không có từ mới.</p>'; return; } let k = 0; b.innerHTML = `<div class="chips">${items.map(({ w, x }, i) => `<button data-w="${i}"><i class="wpy">${esc(x[1])}</i><span lang="zh-CN">${esc(x[0])}</span><small>${esc(gloss(x))}</small>${w ? `<small>${NM[w]}</small>` : ''}</button>`).join('')}</div><div class="cue pw"></div><div class="pb"></div>`;
     const f = () => { const x = items[k].x; $$('[data-w]', b).forEach((e, i) => e.setAttribute('aria-pressed', i === k)); $('.pw', b).innerHTML = `${ruby(x[0], x[1])} <span>${esc(x[2])}</span>`; PEN.box($('.pb', b), x, onDone, { xp: () => X.addXp(2) }); }; $$('[data-w]', b).forEach(e => e.onclick = () => { k = +e.dataset.w; SND.say(items[k].x[0]); f(); }); f();
   }
   const known = (c, ws) => ws.flatMap(w => X.D[w].slice(0, X.off(Math.min(8, c + 1) + 1)));

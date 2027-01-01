@@ -45,7 +45,9 @@ const I18N = (() => {
     init(d); document.documentElement.lang = 'en'; document.documentElement.classList.add('en'); walk(document.body);
     new MutationObserver(l => { for (const m of l) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') text(m.target); else attr(m.target); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATT });
   }
+  // Nghĩa trong từ điển hay dài: giữ tối đa hai nghĩa đầu của mỗi nhóm, bỏ số lặp và phần chú thích học thuật
+  const brief = e => { const o = []; for (const g of e.split(/;\s*/).slice(0, 2)) { const p = []; let d = 0, c = ''; for (const x of g + ',') { if (x === '(') d++; if (x === ')') d--; if (x === ',' && !d) { const t = c.trim(); if (t && !/^\d+$|[\u4e00-\u9fff]/.test(t)) p.push(t); c = ''; } else c += x; } const k = p.slice(0, 2); if (k.join(', ').length > 44) k.length = 1; if (k.length) o.push(k.join(', ')); } return o.join('; ').replace(/^classifier for/, 'measure word for').replace(/\bsth\b/g, 'something').replace(/\bsb\b/g, 'someone') || e; };
   const pick = () => `<div class="lgp"><h2>Học bằng tiếng nào <span lang="en-GB">/ Learn in</span></h2><div class="md" role="group" data-raw><button type="button" data-lg="vi" aria-pressed="${!on}">Tiếng Việt</button><button type="button" data-lg="en" aria-pressed="${on}">English</button></div></div>`;
   document.addEventListener('click', e => { const b = e.target.closest('[data-lg]'); if (!b || (b.dataset.lg === 'en') === on) return; LSset('lang', b.dataset.lg); location.reload(); });
-  return { on, start, tr, deep, pick, look };
+  return { on, start, tr, deep, pick, look, brief };
 })();
