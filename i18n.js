@@ -24,8 +24,10 @@ const I18N = (() => {
   }
   // Câu ghép từ nhiều mẩu ("Nét: ngang, sổ", "1. Phẩy"): dịch từng mẩu, chỉ nhận khi mẩu tiếng Việt nào cũng dịch được
   function join(s, dp) {
+    const c = s.match(/^: (.+)$/); if (c) { const t = look(c[1], dp) ?? look(cap(c[1]), dp); return t === null ? null : ': ' + low(t); }
+    const z = s.split(/(?<=[.!?]) /); if (z.length > 1) { const t = z.map(x => look(x, dp) ?? (VI.test(x) ? null : x)); if (!t.includes(null)) return t.join(' '); }
     const q = s.split(/^(\d+\. )|(, |: |; |\. | \(|\)|…$|\.$)/).filter(x => x); if (q.length < 2) return null; let any = 0;
-    const r = q.map(x => { const t = look(x, dp) ?? MAP.get(x + '.')?.replace(/\.$/, '') ?? AMB.get(x) ?? (MAP.has(cap(x)) ? low(MAP.get(cap(x))) : null); if (t !== null) { any = 1; return t; } return VI.test(x) && VNO.test(x) && !NAME.test(x) ? null : x; });
+    const r = q.map(x => { const t = look(x, dp) ?? MAP.get(x + '.')?.replace(/\.$/, '') ?? MAP.get(x + ':')?.replace(/:$/, '') ?? AMB.get(x) ?? (MAP.has(cap(x)) ? low(MAP.get(cap(x))) : null); if (t !== null) { any = 1; return t; } return VI.test(x) && VNO.test(x) && !NAME.test(x) ? null : x; });
     return any && !r.includes(null) ? r.join('') : null;
   }
   const NAME = /^(Quách Khánh Vy|Dương Thuỳ An)$/;

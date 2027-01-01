@@ -27,7 +27,7 @@ function writer(el, c, size, o = {}) { return HanziWriter.create(el, c, { width:
 
 // Câu hỏi: {k:loại, sk:kỹ năng, w:từ, ...}
 const Q = {
-  mean: (w, pool) => ({ k: 'choice', sk: 'doc', w, big: w[0], hint: 'Từ này nghĩa là gì?', ans: w[2], opt: opts(w, pool, 2) }),
+  mean: (w, pool) => ({ k: 'choice', sk: 'doc', w, big: w[0], pyT: w[1], hint: 'Từ này nghĩa là gì?', ans: w[2], opt: opts(w, pool, 2) }),
   listen: (w, pool) => ({ k: 'choice', sk: 'nghe', w, audio: w[0], hint: 'Nghe rồi chọn nghĩa đúng', ans: w[2], opt: opts(w, pool, 2) }),
   listenZh: (w, pool) => ({ k: 'choice', sk: 'nghe', w, audio: w[0], hint: 'Nghe rồi chọn chữ đúng', ans: w[0], opt: opts(w, pool, 0), zh: 1 }),
   rev: (w, pool) => ({ k: 'choice', sk: 'doc', w, big: w[2], vi: 1, hint: 'Chọn chữ Hán đúng', ans: w[0], opt: opts(w, pool, 0), zh: 1 }),
@@ -59,7 +59,7 @@ function runQuiz(el, qs, { done, onAns, onDraw, title = '', cta = 'Xem kết qu�
     if (q.ctx) b.prepend(H(`<details open class="ctx"><summary>${esc(q.ctx.t)}</summary><p class="big-read">${q.ctx.l.map(l => ruby(l[0], l[1])).join('')}</p></details>`));
     if (q.audio) { const p = H(`<button class="btn round huge" aria-label="Nghe lại">${ART.ic('vol')}</button>`); p.onclick = () => SND.say(q.audio); b.append(p); SND.say(q.audio); }
     if (q.html) b.append(H(q.html));
-    if (q.big) b.append(H(`<p class="qbig ${q.vi ? 'vi' : ''} ${q.big.length > 6 ? 'long' : ''}" ${q.vi ? '' : 'lang="zh-CN"'}>${q.pyL ? ruby(q.big, q.pyL) : esc(q.big)}</p>`));
+    if (q.big) b.append(H(`<p ${q.pyT ? `data-py="${esc(q.pyT)}"` : ''} class="qbig ${q.vi ? 'vi' : ''} ${q.big.length > 6 ? 'long' : ''}" ${q.vi ? '' : 'lang="zh-CN"'}>${q.pyL ? ruby(q.big, q.pyL) : esc(q.big)}</p>`));
     if (q.k === 'choice') { const g = H('<div class="opts"></div>'); q.opt.forEach(o => { const x = H(`<button class="opt" ${q.zh ? 'lang="zh-CN"' : ''}>${q.zh && q.sk !== 'nghe' ? ruby(o, pyZ(o)) : esc(o)}</button>`); x.onclick = () => { $$('.opt', g).forEach((y, yi) => { y.disabled = true; if (q.opt[yi] === q.ans) y.classList.add('right'); }); const ok = o === q.ans; if (!ok) x.classList.add('wrong'); if (!q.audio && (q.w || q.s)) SND.say((q.w || q.s)[0]); answer(ok ? 1 : 0, q); }; g.append(x); }); b.append(g); }
     if (q.k === 'pin') { const f = H(`<form class="pin"><label for="pinIn">Ví dụ nǐ hǎo gõ là ni3hao3, thanh nhẹ không cần số, ü gõ là v</label><div><input id="pinIn" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri">Chấm</button></div></form>`); f.onsubmit = e => { e.preventDefault(); const v = $('input', f).value; if (!v.trim()) return; const r = pyCheck(v, q.w[1]); $('input', f).disabled = $('button', f).disabled = true; SND.say(q.w[0]); answer(r === 2 ? 1 : r ? .5 : 0, q, r === 1 ? 'Đúng vần, sai thanh điệu.' : ''); }; b.append(f); $('input', f).focus({ preventScroll: true }); }
     if (q.k === 'stroke') {

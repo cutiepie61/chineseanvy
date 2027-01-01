@@ -204,3 +204,5 @@ html.en [lang=en],html.en [data-lang=vi]{display:none}.lgp{margin-bottom:16px}.l
 .zh rt,.opt rt{padding:0 .18em}.opt ruby rt{font-size:14px}
 .zi .zh{font-size:inherit;line-height:1.9;font-weight:700}.zi rt{font-size:13px}
 .tile.sel rt{color:inherit}.pg .row.mid{flex-wrap:nowrap}.zi rt{padding:0 .06em}
+[data-py]::before{content:attr(data-py);display:block;font:700 13px/1.25 Nunito,sans-serif;color:var(--pri)}.bp[data-py]::before{font-size:17px}.pearl[data-py]{flex-direction:column}.nopy [data-py]::before{content:none}.right[data-py]::before,.wrong[data-py]::before{color:inherit}
+.qbig[data-py]::before{font-size:20px}.pearl[data-py]::before{color:var(--bulb)}html[data-mode=dark] .pearl[data-py]::before{color:#a3123a}
